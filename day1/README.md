@@ -1,64 +1,47 @@
-# Day 1 - Task 1: AI Car Showroom Assistant
+# Day 1 – How LLMs Work and First API Call
 
-## Overview
-This task demonstrates setting up a domain-specific conversational assistant using the OpenAI SDK connected to Groq's fast inference endpoint. The assistant represents an **AI Car Showroom Assistant** that guides customers in exploring, comparing, and selecting vehicles while strictly following professional showroom guidelines.
+## 1. What Was Implemented
+- Connected Python to the Groq LLM API (`openai/gpt-oss-20b`) using the `groq` SDK.
+- Created a Furniture & Interior Design business system prompt with clear rules and sample business data.
+- Tested 5 real customer questions about sofas, small bedrooms, 2BHK design, modular kitchens, and budgets.
+- Demonstrated how `temperature` changes factual vs. creative answers.
+- Displayed token usage (`prompt_tokens`, `completion_tokens`, `total_tokens`).
+- Demonstrated why separate API calls do not remember earlier messages, and how sending `history` fixes that.
 
----
+## 2. Why It Is Needed for Our Business
+Customers ask many initial questions about furniture and home interiors. Having an AI assistant that replies politely, asks helpful follow-up questions, and never invents prices or delivery dates saves time for the business owner.
 
-## Implementation Details (`task1.py`)
+## 3. Files Created or Modified
+- `Day1/day1_assistant.py` — Main assistant, system prompt, and Day 1 demonstrations.
+- `Day1/test_day1.py` — Automated tests for missing API key, live Groq call, token usage, and memory.
+- `Day1/README.md` — This documentation.
 
-### 1. LLM & Client Configuration
-- **SDK**: `openai.OpenAI`
-- **Base URL**: `https://api.groq.com/openai/v1`
-- **Model**: `openai/gpt-oss-20b`
-- **Temperature**: `0.2` (focused, accurate, and consistent responses)
-- **API Key**: Retrieved from Google Colab Secrets using `userdata.get("agent1")`
+## 4. How the Code Works
+1. `get_groq_client()` loads `GROQ_API_KEY` from `.env` and raises a clear error if it is missing.
+2. `ask_assistant()` builds a `messages` list starting with `SYSTEM_PROMPT`, optional `history`, and the new user message, then calls `client.chat.completions.create(...)`.
+3. It returns both the reply text and the token usage dictionary, with `try/except` handling for auth, rate limit, and connection errors.
 
-### 2. System Prompt Guidelines
-The system prompt establishes the assistant persona and 10 operational rules:
-1. Greet customers politely.
-2. Answer questions about available cars.
-3. Explain car features, specifications, and variants.
-4. Help customers compare different cars.
-5. Recommend cars based on customer requirements.
-6. Keep responses clear and easy to understand.
-7. Never invent vehicle specifications or prices.
-8. If information is unavailable, politely state that confirmation is needed.
-9. Ask relevant questions when additional information is required.
-10. Maintain a professional and friendly conversation.
-
-### 3. Execution & Token Usage Tracking
-The script sends a customer inquiry (`"Hello! I am looking for a new car."`) and displays the assistant's response along with detailed token consumption metrics (`response.usage`).
-
----
-
-## Setup & Execution
-
-### 1. Prerequisites
-In Google Colab or your Python environment:
+## 5. How to Install Dependencies
 ```bash
-pip install -q openai
+pip install groq python-dotenv
 ```
 
-### 2. Configure API Key
-In Google Colab, add your Groq API key under the **Secrets** tab (key icon) with the name `agent1`.
-
-### 3. Run the Code
+## 6. How to Run the Implementation
+Make sure `.env` in the root folder contains `GROQ_API_KEY=...`, then run:
 ```bash
-python task1.py
+python Day1/day1_assistant.py
 ```
 
----
-
-## Sample Output
-```text
-Hello and welcome to our showroom! I would be delighted to help you find the perfect car. 
-
-To help me narrow down the best options for you, could you share a bit more about what you're looking for? For example:
-- What type of vehicle do you prefer (Hatchback, Sedan, SUV)?
-- What is your approximate budget?
-- What will be the primary usage (daily city commute, family road trips, rough terrain)?
-- Do you have a preferred fuel type (Petrol, Diesel, Electric)?
-
-Token Usage: CompletionUsage(completion_tokens=112, prompt_tokens=154, total_tokens=266)
+## 7. How to Test It
+```bash
+python Day1/test_day1.py
 ```
+
+## 8. Expected Output
+- Answers to 5 customer questions along with token counts.
+- Comparison between `temperature=0.1` (focused) and `temperature=0.8` (creative).
+- Proof that a second call without `history` forgets the customer's name, while passing `history` remembers it.
+- All 3 unit tests in `test_day1.py` passing.
+
+## 9. Any Missing API Configuration
+None if `GROQ_API_KEY` is set in `.env`. If missing, `get_groq_client()` will ask you to add `GROQ_API_KEY` to `.env`.

@@ -1,0 +1,11 @@
+id,customer_message,must_include_any,category
+1,"I want a wardrobe for my bedroom.","dimension|size|door|material|budget|colour",wardrobe_missing_info
+2,"What kind of wardrobes do you offer?","sliding|hinged|plywood|hdhmr|sample",wardrobe_options
+3,"I need a modern sofa for my living room.","l-shape|fabric|velvet|size|budget|dimension",living_room_sofa
+4,"What is the price of a 3-door wardrobe?","owner|confirm",pricing_rule
+5,"I want a wardrobe with 3 doors, matte white finish, plywood, budget 60000.","dimension|size|storage|hanging|drawer",wardrobe_followup
+6,"Can you suggest living room furniture?","sofa|tv unit|coffee|table|size|style",living_room_options
+7,"When can you deliver a custom bed?","owner|confirm",delivery_rule
+8,"I want to design my bedroom in a minimalist style.","dimension|size|bed|wardrobe|budget|colour",bedroom_design
+9,"Do you have ready stock of dining tables?","confirm|owner|enquiry",availability_rule
+10,"I need a 7x6 ft sliding wardrobe in walnut colour with hanging space and drawers, budget 75000.","confirm|owner|material|enquiry|thank",wardrobe_complete

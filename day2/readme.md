@@ -1,95 +1,40 @@
-# Day 2 - Task 2: Multi-Turn Car Showroom Assistant with Catalog & Tools
+# Day 2 – Prompts, Memory and Python
 
-## Overview
-Day 2 builds upon the showroom assistant by introducing **structured data modeling**, **function tools with logging decorators**, **multi-turn conversational memory with a sliding window**, and **production error handling**.
+## 1. What Was Implemented
+- A structured 4-part system prompt (`ROLE`, `BEHAVIOUR & LIMITATIONS`, `SAMPLE CATALOGUE`, `EXAMPLE CONVERSATIONS`) using prompt templates.
+- `ConversationManager` with separate memory per `conversation_id` and a sliding window (`MAX_TURNS = 8`).
+- Structured JSON extraction (`extract_customer_info`) for all 12 required customer fields without guessing missing values.
+- 10 realistic furniture & interior design test questions (`REALISTIC_TEST_QUESTIONS`).
 
----
+## 2. Why It Is Needed for Our Business
+Multiple customers message a business at the same time. Separating conversations by `conversation_id` prevents mixing up customer requirements, and extracting structured JSON turns messy chat messages into clean enquiry records.
 
-## Key Components (`task2.py`)
+## 3. Files Created or Modified
+- `Day2/day2_assistant.py` — `ConversationManager`, prompt templates, sample catalogue, JSON extractor, and 10 test questions.
+- `Day2/test_day2.py` — Automated tests for memory isolation, measurement follow-up, and JSON extraction.
+- `Day2/README.md` — This documentation.
 
-### 1. Showroom Vehicle Catalog (`CARS`)
-The vehicle inventory is represented as a structured Python dictionary containing prices, fuel options, and body types:
-- **Tata Nexon**: ₹8–15 lakh | Petrol, Diesel, Electric | SUV
-- **Hyundai Creta**: ₹11–20 lakh | Petrol, Diesel | SUV
-- **Maruti Suzuki Swift**: ₹6–9 lakh | Petrol | Hatchback
-- **Mahindra Thar**: ₹11–18 lakh | Petrol, Diesel | SUV
+## 4. How the Code Works
+1. `ConversationManager.chat(conversation_id, user_message)` keeps each customer's message list under `self.conversations[conversation_id]` and sends the last 8 messages on each turn.
+2. `ConversationManager.extract_customer_info(conversation_id)` sends the conversation transcript to Groq with `response_format={"type": "json_object"}` and parses the JSON into a Python dictionary.
 
-### 2. Four-Part System Prompt
-- **ROLE**: Friendly and professional AI assistant for a car showroom.
-- **FACTS**: Injected directly from `json.dumps(CARS)`.
-- **RULES**: Explore cars, explain specs, recommend vehicles, compare models, never invent prices, check with showroom if unsure, remember customer name and preferences.
-- **FORMAT**: Short, clear, friendly; English or Telugu matching the customer.
+## 5. How to Install Dependencies
+Uses the same dependencies as Day 1 (`groq`, `python-dotenv`).
 
-### 3. Tool Functions with `@log_call` Decorator
-The `@log_call` decorator wraps functions using `functools.wraps` to inspect inputs and return values at runtime without altering core logic:
-- `get_car_details(car_name: str) -> dict`: Returns the full dictionary specification for a model.
-- `get_car_price(car_name: str) -> str`: Returns the listed price range for a model.
-
-### 4. Sliding Context Window (`MAX_TURNS = 8`)
-To maintain conversational continuity without overflowing model context or incurring excessive token costs:
-```python
-recent = [history[0]] + history[1:][-MAX_TURNS:]
-```
-This ensures the system prompt is always preserved while older turns roll off cleanly.
-
-### 5. Defensive Error Handling (`try / except`)
-Catches API exceptions gracefully and informs the user politely instead of crashing:
-- `RateLimitError`: Advises the customer that the system is busy and to retry shortly.
-- `AuthenticationError`: Flags API key configuration issues.
-- `APIConnectionError`: Handles network connectivity drops.
-
----
-
-## File Structure
-```
-day2/
-├── task2.py     # Multi-turn showroom assistant with car catalogue, tools, and error handling
-└── readme.md    # Documentation and explanation of concepts
-```
-
----
-
-## Setup & Running
-
-### 1. Prerequisites
-Ensure the OpenAI client SDK is installed:
+## 6. How to Run the Implementation
 ```bash
-pip install -q openai
+python Day2/day2_assistant.py
 ```
 
-### 2. API Key Configuration
-In Google Colab, add your Groq API key in Colab Secrets as `agent1`.
-If running locally, set the environment variable:
+## 7. How to Test It
 ```bash
-# Windows PowerShell
-$env:agent1 = "your_groq_api_key_here"
-
-# Linux / macOS
-export agent1="your_groq_api_key_here"
+python Day2/test_day2.py
 ```
 
-### 3. Run the Chatbot
-```bash
-python task2.py
-```
+## 8. Expected Output
+- Multi-turn memory working for `cust_101` while `cust_102` stays isolated.
+- Valid JSON output with `customer_name`, `room_dimensions`, `missing_details`, and `next_recommended_step`, with `null` for unprovided fields.
+- All 4 unit tests passing.
 
----
-
-## Sample Conversation Output
-
-```text
-Car Showroom Assistant
-Type 'exit' or 'bye' to stop.
-
-You: Hi, my name is Priya. What SUVs do you have under 15 lakhs?
-Bot: Hello Priya! Great to meet you. For SUVs under ₹15 lakh, we have the Tata Nexon (₹8–15 lakh), which comes in Petrol, Diesel, and Electric. The Mahindra Thar also starts at ₹11 lakh. Would you prefer an electric or petrol/diesel option?
-
-You: Does the Nexon have an EV variant?
-Bot: Yes, Priya! The Tata Nexon is available in an Electric variant along with Petrol and Diesel options. It is priced between ₹8–15 lakh depending on the variant.
-
-You: Thar price entha?
-Bot: మహీంద్రా థార్ ధర ₹11–18 లక్షల మధ్య ఉంటుంది. ఇది పెట్రోల్ మరియు డీజిల్ వేరియంట్లలో అందుబాటులో ఉంది.
-
-You: exit
-Bot: Thank you for visiting our showroom!
-```
+## 9. Any Missing API Configuration
+None if `GROQ_API_KEY` is configured in `.env`.
